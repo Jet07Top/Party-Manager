@@ -94,6 +94,8 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 <div id="jamV" hidden>
   <div class="jtop"><span>Party-Jam</span><span id="jStat">verbinde …</span></div>
   <div class="jnp" id="jNp"><small>Gleich siehst du, was gerade läuft.</small></div>
+  <button id="jQrBtn" aria-label="QR-Code zum Teilen zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button>
+  <div id="jQrOv" hidden role="dialog" aria-label="QR-Code des Jams"><button id="jQrX" aria-label="Schließen">×</button><div id="jQrBox"></div><p>Freunde scannen diesen Code und sind im Jam dabei.</p></div>
   <form id="jNameF" autocomplete="off"><label for="jName">Dein Name</label><input id="jName" maxlength="24" placeholder="optional, z. B. Lena" enterkeyhint="done"><button>OK</button></form>
   <form id="jForm" autocomplete="off"><input id="jQ" type="search" placeholder="Song oder Interpret suchen" enterkeyhint="search" maxlength="80"><button id="jBtn">Suchen</button></form>
   <ul id="jRes" class="jlist"></ul>
@@ -213,7 +215,14 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 .remote #pX,.remote #spA,.remote #spOut,.remote #audioSec,.remote #rcSec,.remote #pDrop,.remote #jamSec{display:none!important}
 .jamg,.jamg body{overflow:auto!important;height:auto!important}
 .jamg #c,.jamg #start,.jamg #hud,.jamg #pan,.jamg #rem,.jamg #jamOv{display:none!important}
-#jamV{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+#jamV{max-width:620px;margin:0 auto;padding:16px 16px 88px}
+#jQrBtn{position:fixed;right:14px;bottom:14px;width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:#151b18;color:var(--ink);display:grid;place-items:center;z-index:5;padding:0}
+#jQrBtn svg{width:22px;height:22px}
+#jQrOv{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#jQrBox{width:min(86vw,68vh);background:#fff;padding:16px;border-radius:16px;color:#000}
+#jQrBox svg{display:block;width:100%;height:auto}
+#jQrOv p{margin:0;color:var(--dim);font-size:16px;max-width:30ch}
+#jQrX{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:12px;border:1px solid var(--ln);background:#151b18;color:var(--ink);font-size:26px;line-height:1}
 .jtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 24px/1.1 "Unbounded",system-ui,sans-serif;margin-bottom:14px}
 #jStat{font:600 13px/1 system-ui,sans-serif;color:var(--dim);padding:8px 12px;border:1px solid var(--ln);border-radius:20px;white-space:nowrap}
 #jStat.ok{color:#03140a;background:var(--acc);border-color:var(--acc)}
@@ -1830,6 +1839,10 @@ function jamGuestInit(){
   try{$('jName').value=localStorage.getItem('partylaser_gname')||''}catch(e){}
   const saveName=()=>{const n=cut($('jName').value,24);$('jName').value=n;let old='';try{old=localStorage.getItem('partylaser_gname')||'';localStorage.setItem('partylaser_gname',n)}catch(e){}
     if(n!==old){jgHello();toast(n?`Name gespeichert: ${n} – steht jetzt bei deinen Wünschen`:'Name entfernt')}};
+  const ju=spUri()+'?jam='+JID;
+  $('jQrBtn').onclick=()=>{$('jQrOv').hidden=false;if(!$('jQrBox').firstChild)qrInto($('jQrBox'),ju,'QR-Code konnte nicht geladen werden.')};
+  $('jQrX').onclick=()=>{$('jQrOv').hidden=true};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('jQrOv').hidden=true});
   $('jNameF').addEventListener('submit',e=>{e.preventDefault();saveName();$('jName').blur()});
   $('jName').addEventListener('change',saveName);
 
