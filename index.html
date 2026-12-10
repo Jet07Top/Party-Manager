@@ -90,18 +90,17 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
   <button id="hSet" aria-expanded="false">Einstellungen</button>
 </div>
 <div id="toast" role="status"></div>
-<div id="jamOv" hidden><div id="jamOvQr"></div><div><b>Wünsch dir einen Song!</b><small>QR-Code scannen, Songs vorschlagen, hoch- oder runterwählen</small><ol id="jamOvTop"></ol></div></div>
+<div id="jamOv" hidden><div id="jamOvQr"></div><div><b>Wünsch dir einen Song!</b><small>QR-Code scannen, Songs vorschlagen, hoch- oder runterwählen</small><div id="jamOvList"><p class="ovh" id="jamOvNextH">Als Nächstes</p><ol id="jamOvNext"></ol><p class="ovh" id="jamOvTopH">Danach – Abstimmung läuft</p><ol id="jamOvTop"></ol></div></div></div>
 <div id="jamV" hidden>
   <div class="jtop"><span>Party-Jam</span><span id="jStat">verbinde …</span></div>
   <div class="jnp" id="jNp"><small>Gleich siehst du, was gerade läuft.</small></div>
-  <p id="jNext" hidden></p>
   <form id="jNameF" autocomplete="off"><label for="jName">Dein Name</label><input id="jName" maxlength="24" placeholder="optional, z. B. Lena" enterkeyhint="done"><button>OK</button></form>
   <form id="jForm" autocomplete="off"><input id="jQ" type="search" placeholder="Song oder Interpret suchen" enterkeyhint="search" maxlength="80"><button id="jBtn">Suchen</button></form>
   <ul id="jRes" class="jlist"></ul>
-  <h2 id="jSentH" hidden>Schon in der Spotify-Warteschlange</h2>
+  <h2 id="jSentH" hidden>Kommt als Nächstes</h2>
   <ol id="jSent" class="jlist"></ol>
   <h2>Wünsche</h2>
-  <p class="note" id="jHint">Stimm mit ▲ und ▼ ab. Die Songs mit den meisten Stimmen laufen zuerst.</p>
+  <p class="note" id="jHint">Stimm ab – Platz 1 ist danach dran.</p>
   <ol id="jList" class="jlist"></ol>
 </div>
 <div id="rem" hidden>
@@ -249,7 +248,6 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 #jNameF label{font-size:14px;color:var(--dim);white-space:nowrap}
 #jNameF input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#0c110e;padding:0 12px;font-size:16px}
 #jNameF button{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#151b18;padding:0 14px;font-weight:650}
-#jNext{font-size:14px;color:var(--acc);margin:-6px 0 14px;line-height:1.4}
 #jamOv.mir{transform:scaleX(-1)}#jamOv.mitte.mir{transform:translate(50%,50%) scaleX(-1)}
 #jamOvQr{background:#fff;border-radius:10px;padding:8px;width:clamp(110px,15vh,170px);flex:none}
 #jamOv.mitte #jamOvQr{width:min(42vh,70vw)}
@@ -257,8 +255,12 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 #jamOv b{display:block;font:800 18px/1.15 "Unbounded",system-ui,sans-serif}
 #jamOv.mitte b{font-size:clamp(22px,4vh,40px)}
 #jamOv small{display:block;color:#cfd8d3;font-size:14px;margin-top:4px}
-#jamOvTop{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.35;text-align:left}
-#jamOvTop span{color:#9fb0a8}
+#jamOvList{text-align:left}
+#jamOv .ovh{margin:10px 0 2px;font-size:12px;color:#9fb0a8;text-transform:none}
+#jamOvNext,#jamOvTop{margin:0;padding-left:20px;font-size:15px;line-height:1.35}
+#jamOvNext{list-style:none;padding-left:0;font-weight:650;color:#39ff6a}
+#jamOvNext span,#jamOvTop span{color:#9fb0a8;font-weight:400}
+#jamOv.mitte #jamOvNext,#jamOv.mitte #jamOvTop{font-size:clamp(15px,2.2vh,22px)}
 #rem{max-width:640px;margin:0 auto;padding:16px 16px 4px}
 .rtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 22px/1.1 "Unbounded",system-ui,sans-serif}
 #rStat{font:600 13px/1 system-ui,sans-serif;color:var(--dim);padding:8px 12px;border:1px solid var(--ln);border-radius:20px;white-space:nowrap}
@@ -427,7 +429,7 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
     <div class="row"><label for="jamQrFull">Ausblenden, wenn schon so viele Wünsche warten</label><select id="jamQrFull"><option value="0">nie</option><option value="5">ab 5 Wünschen</option><option value="10">ab 10 Wünschen</option><option value="20">ab 20 Wünschen</option></select></div>
     <p class="note" id="jmQrState"></p>
     <div class="row"><label for="jamQrPos">Darstellung auf dem Beamer</label><select id="jamQrPos"><option value="ecke">Klein in der Ecke</option><option value="mitte">Groß in der Mitte</option></select></div>
-    <label class="chk"><input type="checkbox" id="jamTop">Top 3 der Wünsche neben dem QR-Code</label>
+    <label class="chk"><input type="checkbox" id="jamTop">Nächsten Song und Top 3 der Abstimmung neben dem QR-Code</label>
     <div class="row"><label for="jamWhen">Wünsche an Spotify übergeben</label><select id="jamWhen"><option value="puffer">Automatisch: der beste Wunsch liegt immer schon bei Spotify</option><option value="sofort">Sofort jeden Wunsch (ohne Abstimmung)</option><option value="ende">Erst kurz vor Songende den besten Wunsch</option><option value="aus">Gar nicht (ich spiele selbst ab)</option></select></div>
     <div class="row" id="jqBufRow"><label for="jamBuf">So viele Wünsche liegen schon bei Spotify bereit</label><select id="jamBuf"><option value="1">1 – Abstimmung zählt am meisten</option><option value="2">2</option><option value="3">3</option></select></div>
     <p class="note">Läuft alles von selbst, niemand muss am Laptop etwas tun. „Automatisch“: Der Gewinner der Abstimmung kommt sofort in die Spotify-Warteschlange; sobald er läuft, rückt der nächste Gewinner nach. „Sofort“: Jeder Wunsch landet direkt bei Spotify, in der Reihenfolge, in der er kam – Stimmen ändern daran nichts mehr, denn die Reihenfolge in Spotify kann die App nicht umsortieren.</p>
@@ -1661,8 +1663,13 @@ setInterval(jamOvTick,500);
 function jamOvSync(){
   if(JAMG||REMOTE)return;const ov=$('jamOv');ov.hidden=!JM.on;if(!JM.on)return;
   ov.classList.toggle('mitte',set.jamQrPos==='mitte');ov.classList.toggle('mir',!!set.mir);
-  const ol=$('jamOvTop');ol.textContent='';ol.hidden=!set.jamTop;
-  if(set.jamTop)for(const it of jSorted().slice(0,3)){const li=document.createElement('li'),sp=document.createElement('span');const sc=jScore(it);li.textContent=it.name+' ';sp.textContent=`${it.artist?'– '+it.artist+' ':''}(${sc>0?'+':''}${sc})`;li.append(sp);ol.append(li)}
+  const nx=$('jamOvNext'),ol=$('jamOvTop'),row=(el,name,rest)=>{const li=document.createElement('li'),sp=document.createElement('span');li.textContent=name+' ';sp.textContent=rest;li.append(sp);el.append(li)};
+  nx.textContent='';ol.textContent='';$('jamOvList').hidden=!set.jamTop;
+  const sent=JM.sent.slice(0,3),top=jSorted().slice(0,3);
+  for(const x of sent)row(nx,x.name,x.artist?'– '+x.artist:'');
+  for(const it of top){const sc=jScore(it);row(ol,it.name,`${it.artist?'– '+it.artist+' ':''}(${sc>0?'+':''}${sc})`)}
+  $('jamOvNextH').hidden=!sent.length;nx.hidden=!sent.length;$('jamOvTopH').hidden=!top.length;ol.hidden=!top.length;
+  $('jamOvTopH').textContent=sent.length?'Danach – Abstimmung läuft':'Abstimmung – Platz 1 ist als Nächstes dran';
   jamOvTick();
 }
 function jamErr(e){
@@ -1797,7 +1804,7 @@ function jgRender(){
   const np=$('jNp');np.innerHTML=s.np?`${okImg(s.np.img)?`<img src="${esc(okImg(s.np.img))}" alt="">`:''}<div><small>${s.np.playing?'Läuft gerade':'Pausiert'}</small><b>${esc(s.np.name)}</b><small>${esc(s.np.artist)}</small></div>`:'<small>Gerade läuft nichts über Spotify.</small>';
   $('jQ').placeholder=s.sp?'Song oder Interpret suchen':'Songtitel – Interpret';$('jBtn').textContent=s.sp?'Suchen':'Wünschen';
   const so=$('jSent');so.textContent='';$('jSentH').hidden=!(s.sent&&s.sent.length);for(const x of s.sent||[])so.append(jgItem(x));
-  $('jHint').textContent=s.when==='sofort'?'Jeder Wunsch geht direkt an Spotify.':'Stimm mit ▲ und ▼ ab. Der Wunsch mit den meisten Stimmen kommt als Nächstes zu Spotify.';
+  $('jHint').textContent=s.when==='sofort'?'Jeder Wunsch geht direkt an Spotify.':s.sent&&s.sent.length?'Stimm ab – Platz 1 ist danach dran.':'Stimm ab – Platz 1 ist als Nächstes dran.';
   const ol=$('jList');ol.textContent='';
   for(const x of s.q){const v=document.createElement('div');v.className='jv';
     v.innerHTML=`<button class="up" aria-label="Hochwählen" aria-pressed="${x.my===1}">▲</button><span>${x.score>0?'+':''}${x.score}</span><button class="dn" aria-label="Runterwählen" aria-pressed="${x.my===-1}">▼</button>`;
@@ -1806,12 +1813,6 @@ function jgRender(){
     const li=jgItem(x,v);if(x.mine)li.classList.add('mine');ol.append(li)}
   if(!s.q.length){const li=document.createElement('li');li.className='note';li.textContent='Noch keine Wünsche – sei die oder der Erste!';ol.append(li)}
 }
-function jgNext(){
-  const s=JG.st,el=$('jNext');if(!s){el.hidden=true;return}let t='';
-  if(s.sent&&s.sent.length)t=`Kommt als Nächstes: „${s.sent[0].name}“${s.sent[0].artist?' – '+s.sent[0].artist:''}`;
-  else if(s.when==='ende'&&s.eta!=null&&s.q.some(x=>x.sp)){const left=s.eta-(Date.now()-JG.at)/1000;t=left>0?`Platz 1 kommt in ca. ${Math.floor(left/60)}:${String(Math.max(0,Math.round(left%60))).padStart(2,'0')} in die Spotify-Warteschlange`:'Platz 1 kommt jetzt in die Spotify-Warteschlange'}
-  el.textContent=t;el.hidden=!t;
-}
 function jgRes(items){
   const ul=$('jRes');ul.textContent='';
   for(const x of items){const b=document.createElement('button');b.className='jadd';b.textContent='+ Wünschen';
@@ -1819,7 +1820,7 @@ function jgRes(items){
 }
 function jgHandle(d){
   let m;try{m=JSON.parse(d)}catch(e){return}
-  if(m.t==='jam'){JG.st=m;JG.at=Date.now();jgRender();jgNext()}
+  if(m.t==='jam'){JG.st=m;JG.at=Date.now();jgRender()}
   else if(m.t==='res'&&m.rid===JG.rid){if(m.err){toast(m.err==='nosp'?'Suche geht gerade nicht – gib Titel und Interpret ein.':'Suche fehlgeschlagen, versuch es nochmal.');$('jRes').textContent=''}else{jgRes(m.items||[]);if(!(m.items||[]).length)toast('Nichts gefunden.')}}
   else if(m.t==='msg')toast(m.text);
 }
@@ -1831,7 +1832,7 @@ function jamGuestInit(){
     if(n!==old){jgHello();toast(n?`Name gespeichert: ${n} – steht jetzt bei deinen Wünschen`:'Name entfernt')}};
   $('jNameF').addEventListener('submit',e=>{e.preventDefault();saveName();$('jName').blur()});
   $('jName').addEventListener('change',saveName);
-  setInterval(jgNext,1000);
+
   $('jForm').addEventListener('submit',e=>{e.preventDefault();const q=cut($('jQ').value,80);if(!q)return;
     if(JG.st&&!JG.st.sp){const [n,...a]=q.split(/\s+[–-]\s+/);if(jgSend({t:'add',song:{name:n,artist:a.join(' - ')}}))$('jQ').value='';return}
     JG.rid++;$('jRes').innerHTML='<li class="note">Suche …</li>';jgSend({t:'search',q,rid:JG.rid})});
