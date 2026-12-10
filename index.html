@@ -94,12 +94,15 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 <div id="jamV" hidden>
   <div class="jtop"><span>Party-Jam</span><span id="jStat">verbinde …</span></div>
   <div class="jnp" id="jNp"><small>Gleich siehst du, was gerade läuft.</small></div>
+  <p id="jNext" hidden></p>
+  <form id="jNameF" autocomplete="off"><label for="jName">Dein Name</label><input id="jName" maxlength="24" placeholder="optional, z. B. Lena" enterkeyhint="done"><button>OK</button></form>
   <form id="jForm" autocomplete="off"><input id="jQ" type="search" placeholder="Song oder Interpret suchen" enterkeyhint="search" maxlength="80"><button id="jBtn">Suchen</button></form>
   <ul id="jRes" class="jlist"></ul>
-  <h2>Warteschlange</h2>
+  <h2 id="jSentH" hidden>Schon in der Spotify-Warteschlange</h2>
+  <ol id="jSent" class="jlist"></ol>
+  <h2>Wünsche</h2>
   <p class="note" id="jHint">Stimm mit ▲ und ▼ ab. Die Songs mit den meisten Stimmen laufen zuerst.</p>
   <ol id="jList" class="jlist"></ol>
-  <details><summary>Dein Name (optional)</summary><input id="jName" maxlength="24" placeholder="Wird bei deinen Wünschen angezeigt"></details>
 </div>
 <div id="rem" hidden>
   <div class="rtop"><span>Partylaser</span><span id="rStat">verbinde …</span></div>
@@ -147,7 +150,21 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 <style>
 #pan{position:fixed;top:12px;right:12px;bottom:12px;width:min(420px,calc(100% - 24px));background:var(--pan);border:1px solid var(--ln);border-radius:16px;padding:18px;overflow:auto;z-index:4}
 #pan[hidden]{display:none}
-#pan h2{font:700 18px/1.2 "Unbounded",system-ui,sans-serif;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center}
+#pan h2{font:700 18px/1.2 "Unbounded",system-ui,sans-serif;margin:0;flex:1}
+#pan .phd{position:sticky;top:-18px;margin:-18px -18px 14px;padding:12px 18px;background:#0a0e0c;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px;z-index:2}
+.psz{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;flex:none}
+.psz button{min-height:40px;padding:0 10px;border:0;background:transparent;color:var(--dim);font-size:13px}
+.psz button+button{border-left:1px solid var(--ln)}
+.psz button[aria-pressed=true]{background:var(--acc);color:#03140a;font-weight:650}
+#pan.sz-h{width:max(420px,calc(50vw - 18px));max-width:calc(100% - 24px)}
+#pan.sz-f{left:12px;width:auto}
+#pan.sz-h,#pan.sz-f{background:rgba(8,12,10,.98)}
+#pan.sz-h .pbody,#pan.sz-f .pbody{column-width:340px;column-gap:36px}
+.ps{break-inside:avoid;padding-bottom:2px}
+.ps.psgal{break-inside:auto}
+.pbody>.ps:first-child>h3:first-child{margin-top:4px}
+@media (max-width:760px){.psz button[data-sz=h]{display:none}}
+.remote .psz{display:none!important}
 #pX{width:44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:transparent;font-size:22px;line-height:1}
 .row{display:grid;gap:4px;margin-bottom:12px}
 .row label{font-size:14px;color:var(--dim);display:flex;justify-content:space-between}
@@ -224,8 +241,15 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 .jmq{margin:0 0 12px;padding-left:22px;font-size:14px;line-height:1.4}
 .jmq li{padding:4px 0}
 .jmq button{margin-left:6px;min-width:32px;min-height:32px;border-radius:8px;border:1px solid var(--ln);background:transparent;color:var(--dim)}
-#jamOv{position:fixed;right:18px;bottom:18px;z-index:2;display:flex;gap:14px;align-items:center;background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;max-width:min(560px,calc(100% - 36px));color:#fff}
+#jamOv{opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;position:fixed;right:18px;bottom:18px;z-index:2;display:flex;gap:14px;align-items:center;background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;max-width:min(560px,calc(100% - 36px));color:#fff}
 #jamOv.mitte{right:50%;bottom:50%;transform:translate(50%,50%);flex-direction:column;text-align:center;padding:22px;max-width:min(640px,90vw)}
+#jamOv.show{opacity:1;visibility:visible}
+.remote #jamOv{display:none!important}
+#jNameF{display:flex;gap:8px;align-items:center;margin:0 0 16px}
+#jNameF label{font-size:14px;color:var(--dim);white-space:nowrap}
+#jNameF input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#0c110e;padding:0 12px;font-size:16px}
+#jNameF button{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#151b18;padding:0 14px;font-weight:650}
+#jNext{font-size:14px;color:var(--acc);margin:-6px 0 14px;line-height:1.4}
 #jamOv.mir{transform:scaleX(-1)}#jamOv.mitte.mir{transform:translate(50%,50%) scaleX(-1)}
 #jamOvQr{background:#fff;border-radius:10px;padding:8px;width:clamp(110px,15vh,170px);flex:none}
 #jamOv.mitte #jamOvQr{width:min(42vh,70vw)}
@@ -273,7 +297,7 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
 #spQ li span{color:var(--dim)}
 </style>
 <div id="pan" hidden>
-  <h2>Einstellungen <button id="pX" aria-label="Einstellungen schließen">×</button></h2>
+  <div class="phd"><h2>Einstellungen</h2><span class="psz" role="group" aria-label="Größe des Menüs"><button data-sz="s" aria-pressed="false">Schmal</button><button data-sz="h" aria-pressed="false">Halb</button><button data-sz="f" aria-pressed="false">Vollbild</button></span><button id="pX" aria-label="Einstellungen schließen">×</button></div>
 
   <h3>Reagiert auf</h3>
   <div class="chips">
@@ -397,17 +421,24 @@ body.live.ui #hud{opacity:1;pointer-events:auto}
     <div id="jmQr" class="qr"></div>
     <div class="copy"><code id="jmUrl"></code><button id="jmCopy">Kopieren</button></div>
     <p class="note" id="jmStat"></p>
-    <label class="chk"><input type="checkbox" id="jamQr">QR-Code auf dem Beamer zeigen</label>
+    <div class="row"><label for="jamQrMode">QR-Code auf dem Beamer</label><select id="jamQrMode"><option value="immer">Immer zeigen</option><option value="ende">Nur am Ende jedes Songs</option><option value="intervall">Regelmäßig kurz einblenden</option><option value="aus">Nicht zeigen</option></select></div>
+    <div class="row" id="jqSecRow"><label for="jamQrSec">Am Songende zeigen für die letzten</label><select id="jamQrSec"><option value="10">10 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+    <div class="row" id="jqEvRow"><label for="jamQrEvery">Einblenden für 30 Sekunden alle</label><select id="jamQrEvery"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10">10 Minuten</option></select></div>
+    <div class="row"><label for="jamQrFull">Ausblenden, wenn schon so viele Wünsche warten</label><select id="jamQrFull"><option value="0">nie</option><option value="5">ab 5 Wünschen</option><option value="10">ab 10 Wünschen</option><option value="20">ab 20 Wünschen</option></select></div>
+    <p class="note" id="jmQrState"></p>
     <div class="row"><label for="jamQrPos">Darstellung auf dem Beamer</label><select id="jamQrPos"><option value="ecke">Klein in der Ecke</option><option value="mitte">Groß in der Mitte</option></select></div>
-    <label class="chk"><input type="checkbox" id="jamTop">Top 3 der Wünsche auf dem Beamer</label>
-    <label class="chk"><input type="checkbox" id="jamAuto">Bestbewerteten Song automatisch an Spotify übergeben</label>
+    <label class="chk"><input type="checkbox" id="jamTop">Top 3 der Wünsche neben dem QR-Code</label>
+    <div class="row"><label for="jamWhen">Wünsche an Spotify übergeben</label><select id="jamWhen"><option value="puffer">Automatisch: der beste Wunsch liegt immer schon bei Spotify</option><option value="sofort">Sofort jeden Wunsch (ohne Abstimmung)</option><option value="ende">Erst kurz vor Songende den besten Wunsch</option><option value="aus">Gar nicht (ich spiele selbst ab)</option></select></div>
+    <div class="row" id="jqBufRow"><label for="jamBuf">So viele Wünsche liegen schon bei Spotify bereit</label><select id="jamBuf"><option value="1">1 – Abstimmung zählt am meisten</option><option value="2">2</option><option value="3">3</option></select></div>
+    <p class="note">Läuft alles von selbst, niemand muss am Laptop etwas tun. „Automatisch“: Der Gewinner der Abstimmung kommt sofort in die Spotify-Warteschlange; sobald er läuft, rückt der nächste Gewinner nach. „Sofort“: Jeder Wunsch landet direkt bei Spotify, in der Reihenfolge, in der er kam – Stimmen ändern daran nichts mehr, denn die Reihenfolge in Spotify kann die App nicht umsortieren.</p>
+    <p class="note" id="jmSpStat" style="color:var(--ink)"></p>
     <p class="note" id="jmSpNote"></p>
     <button id="jmRe" class="wide" hidden>Spotify neu verbinden (für die Übergabe)</button>
     <div class="row"><label for="jamMax">Wünsche pro Gast gleichzeitig</label><select id="jamMax"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="99">unbegrenzt</option></select></div>
     <div class="row"><label for="jamKick">Song fliegt raus bei Punktestand</label><select id="jamKick"><option value="0">nie</option><option value="-3">−3</option><option value="-5">−5</option><option value="-10">−10</option></select></div>
     <p class="qh">Warteschlange</p>
     <ol id="jmList" class="jmq"></ol>
-    <button id="jmNext" class="wide">Ersten Song jetzt an Spotify geben</button>
+    <button id="jmNext" class="wide">Besten Wunsch jetzt an Spotify geben</button>
     <button id="jmClear" class="wide">Warteschlange leeren</button>
     <button id="jmNew" class="wide">Neuen Jam-Code erzeugen</button>
     <button id="jmOff" class="wide">Jam beenden</button>
@@ -442,11 +473,12 @@ addEventListener('resize',size);size();
 /* ---------- Einstellungen ---------- */
 const DEF={sens:1,bri:1,trail:.55,chg:16,pal:'zufall',zoom:1,mir:false,txt:'',drop:'club',after:4,dsens:1,
   rB:true,rM:true,rH:true,mStr:true,mPkt:true,mFlut:false,mOver:false,mKal:false,mChill:false,mLyr:false,mTxt:true,mCd:false,
-  lyrSrc:'spotify',lyrLang:'de-DE',lyrText:'',lyrAdv:'4',cdTime:'00:00',cdMsg:'Frohes neues Jahr!',off:[],mSong:true,siTitle:true,siNext:true,siHud:true,spCid:'',spOfs:0,lyrSize:1,lyrKar:true,txtFreq:'64',txtDur:'8',txtAnim:'mix',txtSize:'mix',xf:1,dj:false,jamQr:true,jamQrPos:'ecke',jamTop:true,jamAuto:true,jamMax:'3',jamKick:'-5'};
+  lyrSrc:'spotify',lyrLang:'de-DE',lyrText:'',lyrAdv:'4',cdTime:'00:00',cdMsg:'Frohes neues Jahr!',off:[],mSong:true,siTitle:true,siNext:true,siHud:true,spCid:'',spOfs:0,lyrSize:1,lyrKar:true,txtFreq:'64',txtDur:'8',txtAnim:'mix',txtSize:'mix',xf:1,dj:false,jamQrMode:'immer',jamQrSec:'20',jamQrEvery:'5',jamQrFull:'0',jamQrPos:'ecke',jamTop:true,jamWhen:'puffer',jamBuf:'1',jamMax:'3',jamKick:'-5'};
 const set={...DEF};
 try{Object.assign(set,JSON.parse(localStorage.getItem('partylaser')||'{}'))}catch(e){}
 if(!Array.isArray(set.off))set.off=[];
 set.dj=false;
+if(set.jamQr===false&&set.jamQrMode==='immer')set.jamQrMode='aus';if(set.jamAuto===false&&set.jamWhen==='ende')set.jamWhen='aus';delete set.jamQr;delete set.jamAuto;
 const save=()=>{
   if(JAMG)return;
   if(REMOTE){const d={};for(const k of Object.keys(set))if(JSON.stringify(set[k])!==JSON.stringify(REM.last[k]))d[k]=set[k];
@@ -1076,14 +1108,15 @@ async function spLogin(){
 async function spToken(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_description||j.error||('Fehler '+r.status));e.code=j.error;throw e}
-  SP.tok=j.access_token;SP.exp=Date.now()+((j.expires_in||3600)-60)*1000;if(j.refresh_token)SP.ref=j.refresh_token;if(j.scope)SP.scope=j.scope;spSave();
+  SP.tok=j.access_token;SP.exp=Date.now()+((j.expires_in||3600)-60)*1000;if(j.refresh_token)SP.ref=j.refresh_token;if(j.scope)SP.scope=j.scope;spSave();setTimeout(jamScopeCheck,0);
 }
 function spLogout(msg){clearTimeout(SP.timer);Object.assign(SP,{tok:'',exp:0,ref:'',track:null,queue:[],lyr:null,lyrPlain:null,lyrState:''});spSave();spUI();if(msg)toast(msg)}
 async function spApi(path,method='GET'){
   if(!SP.tok||Date.now()>SP.exp){try{await spToken({client_id:set.spCid,grant_type:'refresh_token',refresh_token:SP.ref})}catch(e){if(e.code==='invalid_grant'||e.code==='invalid_client')spLogout('Spotify-Anmeldung abgelaufen – bitte neu verbinden.');throw e}}
   const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+SP.tok}});
-  if(r.status===204||(method!=='GET'&&r.ok))return null;if(r.status===401){SP.exp=0;throw new Error('401')}
-  if(!r.ok){const e=new Error(String(r.status));e.status=r.status;throw e}
+  if(r.status===204||(method!=='GET'&&r.ok))return null;
+  if(!r.ok){let msg='';try{const j=await r.json();msg=(j.error&&(j.error.message||j.error))||''}catch(x){}
+    if(r.status===401)SP.exp=0;const e=new Error(r.status===401?'401':String(r.status));e.status=r.status;e.msg=String(msg);throw e}
   return r.json();
 }
 async function spPoll(){
@@ -1104,9 +1137,10 @@ async function spPoll(){
 }
 async function spQueue(id){
   SP.qFor=id;SP.qAt=performance.now()/1000;
-  try{const j=await spApi('/me/player/queue');SP.queue=(j&&j.queue||[]).filter(Boolean).slice(0,5).map(t=>({name:t.name,artist:(t.artists||(t.show?[t.show]:[])).map(a=>a.name).join(', ')}));spUI()}catch(e){}
+  try{const j=await spApi('/me/player/queue');SP.queueIds=(j&&j.queue||[]).filter(Boolean).map(t=>t.id);SP.queueAt=Date.now();jamPrune();SP.queue=(j&&j.queue||[]).filter(Boolean).slice(0,5).map(t=>({name:t.name,artist:(t.artists||(t.show?[t.show]:[])).map(a=>a.name).join(', ')}));spUI()}catch(e){}
 }
 function onSong(tr){
+  if(typeof JM!=='undefined')jamPrune();
   setTimeout(jamAll,50);
   SP.songAt=performance.now()/1000;LY.idx=0;LY.bc=0;
   Object.assign(DR,{init:0,brk:0,out:0,gap:0,gapEnd:0,tension:0});
@@ -1147,6 +1181,7 @@ function spUI(){
   if(!SP.queue.length){const li=document.createElement('li');li.textContent='Warteschlange leer';q.append(li)}
 }
 async function spInit(){
+  if(SP.ref&&!SP.scope)SP.exp=0;
   $('spUri').textContent=spUri();$('spFile').hidden=location.protocol!=='file:';$('spGo').disabled=location.protocol==='file:';
   const p=new URLSearchParams(location.search);
   if(p.get('code')||p.get('error')){
@@ -1368,7 +1403,7 @@ function djPick(i){if(!set.dj)return;setScene(cur&&cur.i===i?EMPTY:i)}
 function onSet(k,el){
   if((k==='rB'||k==='rM'||k==='rH')&&!set.rB&&!set.rM&&!set.rH){set[k]=true;el.checked=true;toast('Mindestens ein Bereich muss aktiv bleiben.')}
   if(REMOTE){if(k==='mStr'||k==='mPkt')galSync();subs();remSync();return}
-  if(k.startsWith('jam')||k==='mir'){jamOvSync();jamPanel();if(k==='jamMax'||k==='jamKick')jamChanged();}
+  if(k.startsWith('jam')||k==='mir'){jamOvSync();jamPanel();if(k==='jamMax'||k==='jamKick')jamChanged();if(k==='jamWhen'||k==='jamBuf'){JM.retryAt=0;jamAutoPush();jamAll()}}
   if(k==='dj'){djSet(set.dj);subs();return}
   if((k==='pal'||k==='mStr'||k==='mPkt'||k==='mOver'||k==='mChill')&&!set.dj){if(hold)setHold(false);nextScene()}
   if(k==='chg'&&hold&&!set.dj)setHold(false);
@@ -1383,7 +1418,7 @@ function onSet(k,el){
   if(k==='lyrAdv'&&set.lyrAdv==='lrc')toast(LY.lrc?'Drück R, sobald der Song beginnt.':'Im Text sind keine LRC-Zeitstempel. Blättere mit , und . weiter.');
   subs();
 }
-const KEYS=['sens','bri','trail','zoom','chg','pal','txt','mir','drop','after','dsens','rB','rM','rH','mStr','mPkt','mFlut','mOver','mKal','mChill','mLyr','mTxt','mCd','lyrSrc','lyrLang','lyrText','lyrAdv','mSong','siTitle','siNext','siHud','spCid','spOfs','lyrSize','lyrKar','cdTime','cdMsg','txtFreq','txtDur','txtAnim','txtSize','xf','dj','jamQr','jamQrPos','jamTop','jamAuto','jamMax','jamKick'];
+const KEYS=['sens','bri','trail','zoom','chg','pal','txt','mir','drop','after','dsens','rB','rM','rH','mStr','mPkt','mFlut','mOver','mKal','mChill','mLyr','mTxt','mCd','lyrSrc','lyrLang','lyrText','lyrAdv','mSong','siTitle','siNext','siHud','spCid','spOfs','lyrSize','lyrKar','cdTime','cdMsg','txtFreq','txtDur','txtAnim','txtSize','xf','dj','jamQrMode','jamQrSec','jamQrEvery','jamQrFull','jamQrPos','jamTop','jamWhen','jamBuf','jamMax','jamKick'];
 for(const k of KEYS){
   const el=$(k),out=$(k+'V'),isC=el.type==='checkbox';
   if(isC)el.checked=!!set[k];else el.value=set[k];if(out)out.textContent=fmt(k,set[k]);
@@ -1558,55 +1593,127 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const okImg=u=>typeof u==='string'&&/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(u)?u:'';
 const cut=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
 function qrInto(el,u,fail){loadJS(QR_URL).then(()=>{const q=qrcode(0,'M');q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true})}).catch(()=>{el.textContent=fail||'QR-Code konnte nicht geladen werden.'})}
-const JM={peer:null,conns:new Set(),id:'',q:[],pushedFor:'',note:'',tries:0,on:false};
+const JM={peer:null,conns:new Set(),id:'',q:[],pushedFor:'',note:'',tries:0,on:false,last:null,sent:[],retryAt:0,busy:false,flushing:false,warned:false,permErr:false,t0:0,scopeWarned:false};
 try{JM.q=JSON.parse(localStorage.getItem('partylaser_jamq')||'[]');if(!Array.isArray(JM.q))JM.q=[]}catch(e){JM.q=[]}
+try{JM.sent=JSON.parse(localStorage.getItem('partylaser_jamsent')||'[]');if(!Array.isArray(JM.sent))JM.sent=[]}catch(e){JM.sent=[]}
 const jScore=it=>Object.values(it.v||{}).reduce((a,b)=>a+b,0);
 const jSorted=()=>JM.q.slice().sort((a,b)=>jScore(b)-jScore(a)||a.t-b.t);
 const jamUrl=()=>spUri()+'?jam='+JM.id;
 function jamState(c){
   const np=SP.track?{name:SP.track.name,artist:SP.track.artist,img:SP.track.img,playing:SP.playing}:null;
-  return{t:'jam',sp:!!SP.ref,max:+set.jamMax,np,q:jSorted().slice(0,60).map(it=>{const vs=Object.values(it.v||{});
-    return{key:it.key,name:it.name,artist:it.artist,img:it.img,score:jScore(it),up:vs.filter(x=>x>0).length,down:vs.filter(x=>x<0).length,my:(it.v||{})[c.gid]||0,by:it.byName||'Gast',mine:it.by===c.gid}})};
+  const eta=set.jamWhen==='ende'&&SP.ref&&SP.track&&SP.playing?Math.max(0,Math.round(SP.track.dur-spTime()-25)):null;
+  return{t:'jam',sp:!!SP.ref,max:+set.jamMax,when:set.jamWhen,np,eta,sent:JM.sent.map(x=>({name:x.name,artist:x.artist,img:x.img,by:x.by})),q:jSorted().slice(0,60).map(it=>{const vs=Object.values(it.v||{});
+    return{key:it.key,name:it.name,artist:it.artist,img:it.img,score:jScore(it),up:vs.filter(x=>x>0).length,down:vs.filter(x=>x<0).length,my:(it.v||{})[c.gid]||0,by:it.byName||'Gast',mine:it.by===c.gid,sp:!!it.uri}})};
 }
 function jamAll(){for(const c of JM.conns)rcSend(c,jamState(c))}
 function jamChanged(){
   const k=+set.jamKick;if(k<0){const n=JM.q.length;JM.q=JM.q.filter(it=>jScore(it)>k);if(JM.q.length<n)toast('Ein Song wurde rausgewählt')}
-  try{localStorage.setItem('partylaser_jamq',JSON.stringify(JM.q))}catch(e){}
+  try{localStorage.setItem('partylaser_jamq',JSON.stringify(JM.q));localStorage.setItem('partylaser_jamsent',JSON.stringify(JM.sent))}catch(e){}
   jamAll();jamPanel();jamOvSync();
+}
+const fmtT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const hasMod=()=>String(SP.scope||'').includes('user-modify-playback-state');
+function jamScopeCheck(){
+  if(REMOTE||JAMG||!JM.on||!SP.ref||!SP.scope||hasMod()||set.jamWhen==='aus'||JM.scopeWarned)return;
+  JM.scopeWarned=true;jamPanel();toast('Song-Jam: Für die Übergabe an Spotify einmal „Spotify neu verbinden“ (Einstellungen → Song-Jam).');
+}
+function jamSpStat(){
+  if(REMOTE||JAMG)return;let t='';
+  if(set.jamWhen==='aus')t='Keine automatische Übergabe – spiel die Wünsche selbst ab.';
+  else if(!SP.ref)t='Spotify ist nicht verbunden – Wünsche bleiben nur in dieser Liste.';
+  else{const top=jSorted().find(it=>it.uri);
+    if(!top)t=JM.sent.length?`Bei Spotify bereit: ${JM.sent.map(x=>'„'+x.name+'“').join(', ')}. Keine weiteren Wünsche.`:'Kein Spotify-Wunsch in der Warteschlange.';
+    else if(set.jamWhen==='sofort')t=`Wird sofort übergeben: „${top.name}“`;
+    else if(set.jamWhen==='puffer')t=JM.sent.length>=+set.jamBuf?`Bei Spotify bereit: ${JM.sent.map(x=>'„'+x.name+'“').join(', ')}. Nächster Gewinner (gerade „${top.name}“) rückt nach, sobald das läuft.`:`Wird gleich übergeben: „${top.name}“`;
+    else if(!SP.track||!SP.playing)t=`Als Nächstes dran: „${top.name}“ – übergeben wird, sobald Spotify spielt.`;
+    else{const left=SP.track.dur-spTime()-25;t=JM.pushedFor===SP.track.id?`Für diesen Song schon übergeben. Nächster Kandidat: „${top.name}“`:`Als Nächstes dran: „${top.name}“ – Übergabe an Spotify in ${fmtT(left)}`}}
+  if(JM.last&&JM.last.ok)t+=` · Zuletzt übergeben: „${JM.last.name}“ um ${new Date(JM.last.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} ✓`;
+  $('jmSpStat').textContent=t;
 }
 function jamPanel(){
   if(JAMG||REMOTE)return;
   const n=JM.conns.size;$('jmStat').textContent=!JM.peer?'':n?`${n} ${n>1?'Gäste':'Gast'} verbunden · ${JM.q.length} Wünsche`:`Bereit – noch kein Gast verbunden · ${JM.q.length} Wünsche`;
-  const ok=SP.ref&&String(SP.scope||'').includes('user-modify-playback-state');
-  $('jmSpNote').textContent=JM.note||(!SP.ref?'Ohne Spotify-Verbindung können Gäste Songs nur als Text wünschen; abspielen musst du sie dann selbst.':!ok&&set.jamAuto?'Für die automatische Übergabe braucht die App ein zusätzliches Spotify-Recht. Einmal neu verbinden:':'');
-  $('jmRe').hidden=!(SP.ref&&!ok);
+  const need=SP.ref&&set.jamWhen!=='aus'&&((SP.scope&&!hasMod())||JM.permErr);
+  $('jmSpNote').textContent=JM.note||(need?'Für die Übergabe braucht die App ein zusätzliches Spotify-Recht. Einmal neu verbinden:':'');
+  $('jmSpNote').style.color=JM.note||need?'#ff8a8a':'';
+  $('jmRe').hidden=!need;$('jqSecRow').hidden=set.jamQrMode!=='ende';$('jqBufRow').hidden=set.jamWhen!=='puffer';$('jqEvRow').hidden=set.jamQrMode!=='intervall';
+  jamSpStat();
   const ol=$('jmList');ol.textContent='';
   for(const it of jSorted()){const li=document.createElement('li'),b=document.createElement('button');const sc=jScore(it);
     li.textContent=`${it.name}${it.artist?' – '+it.artist:''} (${sc>0?'+':''}${sc}, von ${it.byName||'Gast'})${it.uri?'':' · nur Text'}`;
     b.textContent='×';b.title='Entfernen';b.onclick=()=>{JM.q=JM.q.filter(x=>x!==it);jamChanged()};li.append(b);ol.append(li)}
   if(!JM.q.length){const li=document.createElement('li');li.textContent='Noch keine Wünsche';ol.append(li)}
 }
+function jamQrWant(){
+  if(!JM.on||set.jamQrMode==='aus')return[false,'ausgeschaltet'];
+  const full=+set.jamQrFull;if(full>0&&JM.q.length>=full)return[false,`ausgeblendet, weil schon ${JM.q.length} Wünsche warten`];
+  if(set.jamQrMode==='ende'){if(!SP.track)return[true,'sichtbar (ohne laufenden Spotify-Song immer)'];
+    const left=SP.track.dur-spTime(),sec=+set.jamQrSec;return left<=sec&&left>-3?[true,'sichtbar – Songende']:[false,`erscheint in ${fmtT(left-sec)}`]}
+  if(set.jamQrMode==='intervall'){const per=+set.jamQrEvery*60,ph=(Date.now()/1000-JM.t0)%per;return ph<30?[true,`sichtbar, noch ${fmtT(30-ph)}`]:[false,`erscheint in ${fmtT(per-ph)}`]}
+  return[true,'sichtbar'];
+}
+function jamOvTick(){
+  if(JAMG||REMOTE)return;const [w,why]=jamQrWant();
+  $('jamOv').classList.toggle('show',w&&document.body.classList.contains('live'));
+  if(!$('pan').hidden){$('jmQrState').textContent=JM.on?'QR-Code auf dem Beamer: '+why:'';if(JM.on)jamSpStat()}
+}
+setInterval(jamOvTick,500);
 function jamOvSync(){
-  if(JAMG||REMOTE)return;const ov=$('jamOv'),show=JM.on&&(set.jamQr||set.jamTop);ov.hidden=!show;if(!show)return;
-  ov.classList.toggle('mitte',set.jamQrPos==='mitte');ov.classList.toggle('mir',!!set.mir);$('jamOvQr').hidden=!set.jamQr;
+  if(JAMG||REMOTE)return;const ov=$('jamOv');ov.hidden=!JM.on;if(!JM.on)return;
+  ov.classList.toggle('mitte',set.jamQrPos==='mitte');ov.classList.toggle('mir',!!set.mir);
   const ol=$('jamOvTop');ol.textContent='';ol.hidden=!set.jamTop;
   if(set.jamTop)for(const it of jSorted().slice(0,3)){const li=document.createElement('li'),sp=document.createElement('span');const sc=jScore(it);li.textContent=it.name+' ';sp.textContent=`${it.artist?'– '+it.artist+' ':''}(${sc>0?'+':''}${sc})`;li.append(sp);ol.append(li)}
+  jamOvTick();
 }
-async function jamPushTop(manual){
-  const top=jSorted().find(it=>it.uri);
-  if(!top){if(manual)toast('Kein Spotify-Song in der Warteschlange.');return false}
+function jamErr(e){
+  const m=String(e.msg||'').toLowerCase();
+  if(e.status===401||(e.status===403&&(m.includes('scope')||m.includes('permission'))))return{perm:true,text:'Spotify fehlt das Recht für die Warteschlange. Klick einmal „Spotify neu verbinden“.'};
+  if(e.status===403&&m.includes('premium'))return{perm:true,text:'Spotify erlaubt das Einreihen nur mit Premium.'};
+  if(e.status===403)return{perm:true,text:'Spotify hat das Einreihen abgelehnt'+(e.msg?' („'+e.msg+'“)':'')+'. Ist dein Konto in der Spotify-App unter „User Management“ eingetragen?'};
+  if(e.status===404)return{perm:false,text:'Spotify spielt gerade auf keinem Gerät. Starte die Wiedergabe – die App versucht es gleich nochmal.'};
+  if(e.status===429)return{perm:false,text:'Spotify bremst gerade, neuer Versuch gleich.'};
+  return{perm:false,text:'Übergabe an Spotify fehlgeschlagen ('+(e.status||e.message)+(e.msg?': '+e.msg:'')+'), neuer Versuch gleich.'};
+}
+async function jamPush(it,manual){
+  if(!it||!it.uri){if(manual)toast('Kein Spotify-Song in der Warteschlange.');return false}
   if(!SP.ref){if(manual)toast('Dafür muss Spotify verbunden sein.');return false}
-  try{await spApi('/me/player/queue?uri='+encodeURIComponent(top.uri),'POST');JM.q=JM.q.filter(x=>x!==top);JM.note='';toast(`„${top.name}“ kommt als Nächstes`);jamChanged();return true}
-  catch(e){JM.note=e.status===404?'Spotify spielt gerade auf keinem Gerät – starte die Wiedergabe, dann klappt die Übergabe.':(e.status===403||e.message==='401')?'Spotify hat das Einreihen abgelehnt. Verbinde Spotify neu (Premium nötig).':'Übergabe an Spotify fehlgeschlagen ('+(e.status||e.message)+').';jamPanel();if(manual)toast(JM.note);return false}
+  if(JM.busy)return false;JM.busy=true;
+  try{
+    await spApi('/me/player/queue?uri='+encodeURIComponent(it.uri),'POST');
+    JM.q=JM.q.filter(x=>x!==it);JM.note='';JM.permErr=false;JM.warned=false;JM.last={ok:true,name:it.name,t:Date.now()};JM.sent.push({id:it.uri.split(':')[2],name:it.name,artist:it.artist,img:it.img,by:it.byName||'Gast',t:Date.now()});
+    toast(`Song-Jam: „${it.name}“ ist jetzt in der Spotify-Warteschlange`);jamChanged();return true;
+  }catch(e){
+    const r=jamErr(e);JM.note=r.text;JM.permErr=r.perm;JM.last={ok:false,t:Date.now()};JM.retryAt=Date.now()+(r.perm?60000:8000);
+    jamPanel();if(manual||!JM.warned){toast('Song-Jam: '+r.text);JM.warned=true}return false;
+  }finally{JM.busy=false}
+}
+const jamPushTop=manual=>jamPush(jSorted().find(it=>it.uri),manual);
+/* Übergebene Songs abhaken: läuft einer, sind er und alle davor erledigt; fehlt einer in Spotifys Warteschlange, ist er weg */
+function jamPrune(){
+  if(!JM.sent.length)return;const n=JM.sent.length,cur=SP.track&&SP.track.id;
+  const k=JM.sent.findIndex(x=>x.id===cur);if(k>=0)JM.sent.splice(0,k+1);
+  if(SP.queueIds&&SP.queueAt)JM.sent=JM.sent.filter(x=>x.t>SP.queueAt-15000||SP.queueIds.includes(x.id));
+  JM.sent=JM.sent.filter(x=>Date.now()-x.t<3*3600e3);
+  if(JM.sent.length!==n)jamChanged();
+}
+async function jamFlush(){
+  if(JM.flushing||set.jamWhen!=='sofort'||!JM.on||!SP.ref)return;JM.flushing=true;
+  try{for(let i=0;i<25;i++){const it=jSorted().find(x=>x.uri);if(!it||!await jamPush(it,false))break}}finally{JM.flushing=false}
 }
 function jamAutoPush(){
-  if(REMOTE||JAMG||!JM.on||!set.jamAuto||!SP.track||!SP.playing)return;
-  const left=SP.track.dur-spTime();if(left>25||JM.pushedFor===SP.track.id)return;
-  JM.pushedFor=SP.track.id;jamPushTop(false);
+  if(REMOTE||JAMG||!JM.on||!SP.ref||JM.busy)return;
+  if(Date.now()<JM.retryAt)return;
+  if(set.jamWhen==='sofort'){jamFlush();return}
+  if(set.jamWhen==='puffer'){if(JM.sent.length<+set.jamBuf&&jSorted().some(x=>x.uri))jamPushTop(false);return}
+  if(set.jamWhen!=='ende'||!SP.track||!SP.playing)return;
+  const id=SP.track.id,left=SP.track.dur-spTime();if(left>25||JM.pushedFor===id)return;
+  jamPushTop(false).then(ok=>{if(ok)JM.pushedFor=id});
 }
 async function jamHandle(c,d){
   let m;try{m=JSON.parse(d)}catch(e){return}
-  if(m.t==='hello'){c.gid=cut(m.gid,40)||('g'+Math.random());c.gname=cut(m.name,24);rcSend(c,jamState(c));jamPanel();return}
+  if(m.t==='hello'){c.gid=cut(m.gid,40)||('g'+Math.random());c.gname=cut(m.name,24);let ch=false;
+    for(const it of JM.q)if(it.by===c.gid&&it.byName!==(c.gname||'Gast')){it.byName=c.gname||'Gast';ch=true}
+    if(ch)jamChanged();else{rcSend(c,jamState(c));jamPanel()}return}
   if(!c.gid)return;
   if(m.t==='search'){
     const now=performance.now();if(now-(c.lastS||0)<700)return;c.lastS=now;const q=cut(m.q,80);if(!q)return;
@@ -1624,8 +1731,8 @@ async function jamHandle(c,d){
     else{const mine=JM.q.filter(it=>it.by===c.gid).length;
       if(mine>=+set.jamMax)return rcSend(c,{t:'msg',text:`Du hast schon ${mine} Wunsch${mine>1?'e':''} in der Warteschlange. Warte, bis einer gelaufen ist.`});
       JM.q.push({key,uri,name,artist,img:okImg(sg.img),dur:+sg.dur||0,by:c.gid,byName:c.gname||'Gast',t:Date.now(),v:{[c.gid]:1}});
-      rcSend(c,{t:'msg',text:'Gewünscht!'})}
-    return jamChanged();
+      rcSend(c,{t:'msg',text:set.jamWhen==='sofort'&&uri&&SP.ref?'Gewünscht – kommt direkt in die Spotify-Warteschlange.':'Gewünscht! Jetzt fleißig abstimmen lassen.'})}
+    jamChanged();jamAutoPush();return;
   }
   if(m.t==='vote'){const it=JM.q.find(x=>x.key===m.key);if(!it)return;it.v=it.v||{};const v=+m.v;if(v===1||v===-1)it.v[c.gid]=v;else delete it.v[c.gid];return jamChanged()}
 }
@@ -1634,7 +1741,7 @@ async function jamStart(fresh){
   $('jmBox').hidden=false;$('jmGo').hidden=true;JM.on=true;try{localStorage.setItem('partylaser_jamon','1')}catch(e){}
   let id='';try{id=fresh?'':localStorage.getItem('partylaser_jam')||''}catch(e){}
   if(!id){id='partyjam-'+b64u(crypto.getRandomValues(new Uint8Array(9))).replace(/[^A-Za-z0-9]/g,'x');try{localStorage.setItem('partylaser_jam',id)}catch(e){}}
-  JM.id=id;$('jmUrl').textContent=jamUrl();qrInto($('jmQr'),jamUrl(),'QR-Code konnte nicht geladen werden. Teile den Link unten.');qrInto($('jamOvQr'),jamUrl(),'');
+  JM.id=id;JM.t0=Date.now()/1000;JM.scopeWarned=false;setTimeout(jamScopeCheck,0);$('jmUrl').textContent=jamUrl();qrInto($('jmQr'),jamUrl(),'QR-Code konnte nicht geladen werden. Teile den Link unten.');qrInto($('jamOvQr'),jamUrl(),'');
   jamOvSync();jamPanel();
   if(JM.peer&&!JM.peer.destroyed&&JM.peer.id===id)return;
   if(JM.peer)try{JM.peer.destroy()}catch(e){}
@@ -1689,6 +1796,8 @@ function jgRender(){
   const s=JG.st;if(!s)return;
   const np=$('jNp');np.innerHTML=s.np?`${okImg(s.np.img)?`<img src="${esc(okImg(s.np.img))}" alt="">`:''}<div><small>${s.np.playing?'Läuft gerade':'Pausiert'}</small><b>${esc(s.np.name)}</b><small>${esc(s.np.artist)}</small></div>`:'<small>Gerade läuft nichts über Spotify.</small>';
   $('jQ').placeholder=s.sp?'Song oder Interpret suchen':'Songtitel – Interpret';$('jBtn').textContent=s.sp?'Suchen':'Wünschen';
+  const so=$('jSent');so.textContent='';$('jSentH').hidden=!(s.sent&&s.sent.length);for(const x of s.sent||[])so.append(jgItem(x));
+  $('jHint').textContent=s.when==='sofort'?'Jeder Wunsch geht direkt an Spotify.':'Stimm mit ▲ und ▼ ab. Der Wunsch mit den meisten Stimmen kommt als Nächstes zu Spotify.';
   const ol=$('jList');ol.textContent='';
   for(const x of s.q){const v=document.createElement('div');v.className='jv';
     v.innerHTML=`<button class="up" aria-label="Hochwählen" aria-pressed="${x.my===1}">▲</button><span>${x.score>0?'+':''}${x.score}</span><button class="dn" aria-label="Runterwählen" aria-pressed="${x.my===-1}">▼</button>`;
@@ -1697,6 +1806,12 @@ function jgRender(){
     const li=jgItem(x,v);if(x.mine)li.classList.add('mine');ol.append(li)}
   if(!s.q.length){const li=document.createElement('li');li.className='note';li.textContent='Noch keine Wünsche – sei die oder der Erste!';ol.append(li)}
 }
+function jgNext(){
+  const s=JG.st,el=$('jNext');if(!s){el.hidden=true;return}let t='';
+  if(s.sent&&s.sent.length)t=`Kommt als Nächstes: „${s.sent[0].name}“${s.sent[0].artist?' – '+s.sent[0].artist:''}`;
+  else if(s.when==='ende'&&s.eta!=null&&s.q.some(x=>x.sp)){const left=s.eta-(Date.now()-JG.at)/1000;t=left>0?`Platz 1 kommt in ca. ${Math.floor(left/60)}:${String(Math.max(0,Math.round(left%60))).padStart(2,'0')} in die Spotify-Warteschlange`:'Platz 1 kommt jetzt in die Spotify-Warteschlange'}
+  el.textContent=t;el.hidden=!t;
+}
 function jgRes(items){
   const ul=$('jRes');ul.textContent='';
   for(const x of items){const b=document.createElement('button');b.className='jadd';b.textContent='+ Wünschen';
@@ -1704,7 +1819,7 @@ function jgRes(items){
 }
 function jgHandle(d){
   let m;try{m=JSON.parse(d)}catch(e){return}
-  if(m.t==='jam'){JG.st=m;jgRender()}
+  if(m.t==='jam'){JG.st=m;JG.at=Date.now();jgRender();jgNext()}
   else if(m.t==='res'&&m.rid===JG.rid){if(m.err){toast(m.err==='nosp'?'Suche geht gerade nicht – gib Titel und Interpret ein.':'Suche fehlgeschlagen, versuch es nochmal.');$('jRes').textContent=''}else{jgRes(m.items||[]);if(!(m.items||[]).length)toast('Nichts gefunden.')}}
   else if(m.t==='msg')toast(m.text);
 }
@@ -1712,13 +1827,30 @@ function jamGuestInit(){
   document.documentElement.classList.add('jamg');document.body.classList.add('jamg');
   $('jamV').hidden=false;$('start').hidden=true;document.title='Party-Jam';
   try{$('jName').value=localStorage.getItem('partylaser_gname')||''}catch(e){}
-  $('jName').addEventListener('change',()=>{try{localStorage.setItem('partylaser_gname',cut($('jName').value,24))}catch(e){}jgHello()});
+  const saveName=()=>{const n=cut($('jName').value,24);$('jName').value=n;let old='';try{old=localStorage.getItem('partylaser_gname')||'';localStorage.setItem('partylaser_gname',n)}catch(e){}
+    if(n!==old){jgHello();toast(n?`Name gespeichert: ${n} – steht jetzt bei deinen Wünschen`:'Name entfernt')}};
+  $('jNameF').addEventListener('submit',e=>{e.preventDefault();saveName();$('jName').blur()});
+  $('jName').addEventListener('change',saveName);
+  setInterval(jgNext,1000);
   $('jForm').addEventListener('submit',e=>{e.preventDefault();const q=cut($('jQ').value,80);if(!q)return;
     if(JG.st&&!JG.st.sp){const [n,...a]=q.split(/\s+[–-]\s+/);if(jgSend({t:'add',song:{name:n,artist:a.join(' - ')}}))$('jQ').value='';return}
     JG.rid++;$('jRes').innerHTML='<li class="note">Suche …</li>';jgSend({t:'search',q,rid:JG.rid})});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!(JG.conn&&JG.conn.open))jgConnect()});
   jgConnect();
 }
+
+/* ---------- Einstellungen: Abschnitte + Größe (schmal / halb / Vollbild) ---------- */
+(function(){
+  const pan=$('pan'),hd=pan.querySelector('.phd'),body=document.createElement('div');body.className='pbody';let sec=null;
+  const isBox=n=>n.tagName==='DIV'&&n.firstElementChild&&n.firstElementChild.tagName==='H3';
+  for(const n of [...pan.children]){if(n===hd)continue;
+    if(n.tagName==='H3'||isBox(n)||!sec){sec=document.createElement('section');sec.className='ps';body.append(sec)}
+    sec.append(n);if(isBox(n))sec=null}
+  pan.append(body);const gl=$('gal');if(gl)gl.closest('.ps').classList.add('psgal');
+})();
+function panSize(sz){const p=$('pan');p.classList.remove('sz-s','sz-h','sz-f');p.classList.add('sz-'+sz);for(const b of document.querySelectorAll('.psz button'))b.setAttribute('aria-pressed',b.dataset.sz===sz);try{localStorage.setItem('partylaser_pansz',sz)}catch(e){}}
+document.querySelector('.psz').addEventListener('click',e=>{const b=e.target.closest('button');if(b)panSize(b.dataset.sz)});
+{let sz='s';try{sz=localStorage.getItem('partylaser_pansz')||'s'}catch(e){}panSize(REMOTE||!/^[shf]$/.test(sz)?'s':sz)}
 
 if(JAMG)jamGuestInit();
 else if(REMOTE)remoteInit();
